@@ -1,6 +1,6 @@
 ---
 name: dokumentation
-description: Standards für Dokumentation im Code und der Anwendung (README, API-Doku nach OpenAPI, Architektur-Entscheidungen, Changelog). Anwenden, wenn Code geschrieben oder geändert wird, ein Projekt angelegt wird, Features oder API-Endpunkte dazukommen oder Dokumentation erstellt bzw. aktualisiert wird.
+description: Standards für Dokumentation im Code und der Anwendung (README, Produktseite docs/index.html, API-Doku nach OpenAPI, Architektur-Entscheidungen, Changelog). Anwenden, wenn Code geschrieben oder geändert wird, ein Projekt angelegt wird, Features, Abläufe oder API-Endpunkte dazukommen oder sich ändern oder Dokumentation erstellt bzw. aktualisiert wird.
 ---
 
 # Dokumentation
@@ -39,7 +39,29 @@ In dieser Reihenfolge, kurz gehalten:
 ## Für Nutzer
 
 - Sichtbare Änderungen kommen in `CHANGELOG.md` (Format: Keep a Changelog).
-- Hat die Anwendung Endnutzer, gibt es eine kurze Bedienungsanleitung (`docs/benutzung.md` oder in der App selbst).
+- Braucht die Bedienung mehr als die Produktseite zeigt, gibt es zusätzlich eine Anleitung (`docs/benutzung.md` oder in der App selbst).
+
+## Produktseite (Pflicht in jedem Projekt)
+
+Eine einfache Seite, die Nutzern die App vorstellt — `docs/index.html`, veröffentlicht über GitHub Pages (Branch `main`, Ordner `/docs`).
+
+**Technik**
+- Genau eine HTML-Datei: CSS inline im `<style>`, höchstens wenig Vanilla-JS, kein Framework, kein Build-Schritt.
+- Keine externen Ressourcen (CDNs, Web-Fonts, Tracking) — Systemschriften verwenden. Bilder nur als lokale Dateien unter `docs/img/`.
+- Responsiv und auf dem Smartphone gut lesbar; sinnvolle `<title>`- und `<meta name="description">`-Angaben.
+- Liegt bereits ein Doku-Generator in `docs/`, kommt die Produktseite in dessen Startseite bzw. nach `site/index.html`.
+
+**Inhalt, in dieser Reihenfolge**
+1. **Kopf:** Name der App und ein Satz, welches Problem sie löst.
+2. **Key-Features:** 3–6 Kacheln mit je Titel und einem Satz Nutzen — aus Sicht des Nutzers, nicht der Technik.
+3. **Anwendungsbeispiele:** 2–4 typische Abläufe als nummerierte Schritte („So planst du ein Training: 1. … 2. … 3. …“), wo möglich mit Screenshot.
+4. **Loslegen:** Link zur App, Download oder Installationsbefehl.
+5. **Fuß:** aktuelle Version, Link zum Repo und zum Changelog.
+
+**Regeln**
+- Sprache der Seite ist die Sprache der Nutzer der App (nicht zwingend Englisch wie der Code).
+- Nur beschreiben, was die App wirklich kann — keine geplanten Features.
+- Kommt ein Feature dazu oder ändert sich ein Ablauf, wird die Seite im selben Commit angepasst.
 
 ## Für Claude
 
