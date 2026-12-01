@@ -7,6 +7,8 @@ description: Security-Standards für alle Projekte. Immer anwenden, wenn Code Ei
 
 Ziel: Die typischen Fehler (OWASP Top 10) gar nicht erst machen.
 
+Maßstab ist **OWASP ASVS Level 1** (aktuelle Version) als Mindestniveau für jede Anwendung mit Netzwerkzugang. Verarbeitet sie personenbezogene Daten oder hat sie Nutzerkonten, gezielt die Level-2-Anforderungen zu Authentifizierung, Sessions und Zugriffskontrolle prüfen. Die Punkte unten sind die Kurzfassung; bei Unsicherheit gilt der ASVS.
+
 ## Eingaben und Ausgaben
 
 - **Allen Eingaben misstrauen** — Formulare, URL-Parameter, Header, Dateien, Antworten fremder APIs. Am Rand validieren (Typ, Länge, Format, erlaubte Werte), am besten mit Schema (z. B. Zod, serde, Symfony Validator).

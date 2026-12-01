@@ -1,6 +1,6 @@
 ---
 name: architektur-code
-description: Standards für Architektur und Code mit Fokus auf Wartbarkeit. Immer anwenden, wenn Code geschrieben, geändert, refaktoriert oder reviewt wird oder Struktur-Entscheidungen anstehen (neue Module, Abhängigkeiten, Datenmodelle).
+description: Standards für Architektur und Code mit Fokus auf Wartbarkeit. Immer anwenden, wenn Code geschrieben, geändert, refaktoriert oder reviewt wird oder Struktur- und Betriebs-Entscheidungen anstehen (neue Module, Abhängigkeiten, Datenmodelle, Konfiguration, Deployment, Logging, Releases).
 ---
 
 # Architektur & Code
@@ -27,6 +27,21 @@ Ziel: Code, den man in einem Jahr ohne Kontext noch versteht und gefahrlos ände
 - **Kein toter Code**, keine auskommentierten Blöcke — dafür gibt es Git.
 - **Formatter und Linter** des Ökosystems verwenden und Warnungen beheben, nicht ignorieren.
 
+## Betrieb von Web-Apps und Diensten (12-Factor)
+
+Gilt für Server-Anwendungen und APIs, nicht für Desktop- oder CLI-Apps.
+
+- **Konfiguration nur über Umgebungsvariablen**; dieselbe Build-Version läuft unverändert in Dev, Test und Produktion.
+- **Unterstützende Dienste** (Datenbank, Cache, Mail, Storage) nur per URL/Config angebunden und ohne Code-Änderung austauschbar.
+- **Build, Release, Run getrennt:** Build erzeugt ein Artefakt (z. B. Docker-Image), das mit Konfiguration ausgerollt wird. Am laufenden System wird nichts geändert.
+- **Zustandslos:** Sessions, Uploads und Jobs liegen in Datenbank, Cache oder Storage — nie im Prozess-Speicher oder auf der lokalen Platte.
+- **Eigener HTTP-Server auf einem Port**, TLS und Domain übernimmt ein Reverse-Proxy davor.
+- **Skalieren über mehr Prozesse/Container**; Web und Hintergrund-Jobs als getrennte Prozesse.
+- **Schnell starten, sauber beenden:** Bei SIGTERM laufende Anfragen abschließen, Verbindungen schließen, dann beenden. Ein Health-Endpoint (`/health`) meldet Bereitschaft.
+- **Dev wie Prod:** lokal dieselben Dienste wie in Produktion (z. B. Postgres statt SQLite), am einfachsten per `docker-compose.yml` im Repo.
+- **Logs nach stdout/stderr**, strukturiert (JSON) mit Level und Zeitstempel — keine eigenen Logdateien.
+- **Migrationen und Admin-Aufgaben** als versionierte Befehle im Repo, die mit demselben Code und derselben Config laufen — nie per Hand in der Datenbank.
+
 ## Tests
 
 - Fachlogik hat Unit-Tests; kritische Abläufe (Login, Speichern, Bezahlen o. Ä.) mindestens einen End-to-End- oder Integrationstest.
@@ -36,5 +51,6 @@ Ziel: Code, den man in einem Jahr ohne Kontext noch versteht und gefahrlos ände
 ## Änderungen
 
 - Kleine, in sich abgeschlossene Commits im Format Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
+- Versionen nach **Semantic Versioning** (`MAJOR.MINOR.PATCH`): MAJOR bei Breaking Changes, MINOR bei neuen Funktionen, PATCH bei Fehlerbehebungen. Releases als Git-Tag `vX.Y.Z` mit Eintrag im Changelog. Vor `1.0.0` darf sich alles ändern.
 - Refactoring und Verhaltensänderung nicht im selben Commit.
 - Vor Abschluss: Build, Linter und Tests laufen grün.
