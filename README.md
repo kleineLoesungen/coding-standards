@@ -6,9 +6,9 @@ Das Repo ist ein Claude-Code-Marketplace mit einem Plugin `coding-standards`. Es
 
 | Skill | Inhalt |
 | --- | --- |
-| `architektur-code` | Architektur, Code-Qualität, Tests, Commits — Fokus Wartbarkeit |
-| `dokumentation` | Kommentare, README, ADRs, Changelog, CLAUDE.md |
-| `security` | Eingaben, Auth, Secrets, Daten, Abhängigkeiten |
+| `architektur-code` | Architektur, Code-Qualität, 12-Factor-Betrieb, Tests, Commits, SemVer — Fokus Wartbarkeit |
+| `dokumentation` | Kommentare, README, Produktseite, OpenAPI, ADRs, Changelog, CLAUDE.md |
+| `security` | OWASP ASVS Level 1: Eingaben, Auth, Secrets, Daten, Abhängigkeiten, SBOM |
 
 Manuell aufrufen geht auch, z. B. `/coding-standards:security`.
 

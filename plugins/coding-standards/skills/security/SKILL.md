@@ -1,11 +1,13 @@
 ---
 name: security
-description: Security-Standards für alle Projekte. Immer anwenden, wenn Code Eingaben verarbeitet, Daten speichert, Authentifizierung/Berechtigungen, Secrets, Netzwerk, Dateien, Abhängigkeiten oder Deployment betrifft — und bei jedem Code-Review.
+description: Security-Standards für alle Projekte. Immer anwenden, wenn Code Eingaben verarbeitet, Daten speichert, Authentifizierung/Berechtigungen, Secrets, Netzwerk, Dateien, Abhängigkeiten, Releases oder Deployment betrifft — und bei jedem Code-Review.
 ---
 
 # Security
 
 Ziel: Die typischen Fehler (OWASP Top 10) gar nicht erst machen.
+
+Maßstab ist **OWASP ASVS Level 1** (aktuelle Version) als Mindestniveau für jede Anwendung mit Netzwerkzugang. Verarbeitet sie personenbezogene Daten oder hat sie Nutzerkonten, gezielt die Level-2-Anforderungen zu Authentifizierung, Sessions und Zugriffskontrolle prüfen. Die Punkte unten sind die Kurzfassung; bei Unsicherheit gilt der ASVS.
 
 ## Eingaben und Ausgaben
 
@@ -38,6 +40,7 @@ Ziel: Die typischen Fehler (OWASP Top 10) gar nicht erst machen.
 ## Abhängigkeiten und Betrieb
 
 - Lockfile committen. Regelmäßig auf bekannte Lücken prüfen (`npm audit`, `cargo audit`, `composer audit`) und Updates einspielen (z. B. Dependabot).
+- **SBOM pro Release** im Format CycloneDX erzeugen und dem Release beilegen (z. B. `@cyclonedx/cyclonedx-npm`, `cargo-cyclonedx`, `cyclonedx/cyclonedx-php-composer` oder sprachübergreifend Syft), am besten automatisch in der CI.
 - Container und Dienste laufen nicht als root; nur nötige Ports öffnen.
 - Security-Header setzen (Content-Security-Policy, `X-Content-Type-Options`, HSTS), wo die Anwendung Web ausliefert.
 
