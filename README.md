@@ -23,6 +23,8 @@ claude plugin marketplace add kleineLoesungen/coding-standards
 claude plugin install coding-standards@kleineloesungen
 ```
 
+Für die Produktseite (`site/index.html`) zusätzlich `plugins/coding-standards/skills/dokumentation/templates/pages.yml` als `.github/workflows/pages.yml` übernehmen und einmalig unter Settings → Pages die Quelle „GitHub Actions“ wählen. Das erledigt Claude beim Anlegen der Seite selbst – bis auf die Einstellung.
+
 In die Projekt-`CLAUDE.md` gehören nur projektspezifische Dinge — die Standards stehen hier.
 
 ## Standards ändern

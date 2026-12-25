@@ -1,6 +1,6 @@
 ---
 name: dokumentation
-description: Standards für Dokumentation im Code und der Anwendung (README, Produktseite docs/index.html, API-Doku nach OpenAPI, Architektur-Entscheidungen, Changelog). Anwenden, wenn Code geschrieben oder geändert wird, ein Projekt angelegt wird, Features, Abläufe oder API-Endpunkte dazukommen oder sich ändern oder Dokumentation erstellt bzw. aktualisiert wird.
+description: Standards für Dokumentation im Code und der Anwendung (README, Produktseite site/index.html, API-Doku nach OpenAPI, Architektur-Entscheidungen, Changelog). Anwenden, wenn Code geschrieben oder geändert wird, ein Projekt angelegt wird, Features, Abläufe oder API-Endpunkte dazukommen oder sich ändern oder Dokumentation erstellt bzw. aktualisiert wird.
 ---
 
 # Dokumentation
@@ -43,13 +43,13 @@ In dieser Reihenfolge, kurz gehalten:
 
 ## Produktseite (Pflicht in jedem Projekt)
 
-Eine einfache Seite, die Nutzern die App vorstellt — `docs/index.html`, veröffentlicht über GitHub Pages (Branch `main`, Ordner `/docs`).
+Eine einfache Seite, die Nutzern die App vorstellt — `site/index.html`. Der Ordner `site/` enthält nur, was öffentlich sein soll; interne Doku (ADRs usw.) bleibt in `docs/`.
 
 **Technik**
 - Genau eine HTML-Datei: CSS inline im `<style>`, höchstens wenig Vanilla-JS, kein Framework, kein Build-Schritt.
-- Keine externen Ressourcen (CDNs, Web-Fonts, Tracking) — Systemschriften verwenden. Bilder nur als lokale Dateien unter `docs/img/`.
+- Keine externen Ressourcen (CDNs, Web-Fonts, Tracking) — Systemschriften verwenden. Bilder nur als lokale Dateien unter `site/img/`.
 - Responsiv und auf dem Smartphone gut lesbar; sinnvolle `<title>`- und `<meta name="description">`-Angaben.
-- Liegt bereits ein Doku-Generator in `docs/`, kommt die Produktseite in dessen Startseite bzw. nach `site/index.html`.
+- Veröffentlicht wird per GitHub Actions: die Vorlage `templates/pages.yml` aus diesem Skill-Ordner als `.github/workflows/pages.yml` ins Projekt kopieren. Einmalig im Repo unter Settings → Pages die Quelle „GitHub Actions“ wählen (dem Nutzer als Hinweis geben).
 
 **Inhalt, in dieser Reihenfolge**
 1. **Kopf:** Name der App und ein Satz, welches Problem sie löst.
