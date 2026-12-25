@@ -1,11 +1,26 @@
 ---
 name: architektur-code
-description: Standards für Architektur und Code mit Fokus auf Wartbarkeit. Immer anwenden, wenn Code geschrieben, geändert, refaktoriert oder reviewt wird oder Struktur- und Betriebs-Entscheidungen anstehen (neue Module, Abhängigkeiten, Datenmodelle, Konfiguration, Deployment, Logging, Releases).
+description: Standards für Architektur und Code mit Fokus auf Nachvollziehbarkeit für Menschen und Wartbarkeit. Immer anwenden, wenn Code geschrieben, geändert, refaktoriert oder reviewt wird oder Struktur- und Betriebs-Entscheidungen anstehen (neue Module, Abhängigkeiten, Datenmodelle, Konfiguration, Deployment, Logging, Releases).
 ---
 
 # Architektur & Code
 
-Ziel: Code, den man in einem Jahr ohne Kontext noch versteht und gefahrlos ändern kann.
+Ziel: Code, den ein Mensch ohne Vorwissen lesen, prüfen und gefahrlos ändern kann — auch in einem Jahr und auch dann, wenn Claude ihn geschrieben hat.
+
+## Nachvollziehbarkeit (oberste Regel)
+
+Bei Zielkonflikten gewinnt der leichter prüfbare Code — vor Kürze, Eleganz und nicht gemessener Performance.
+
+- **Von oben nach unten lesbar.** Der Einstiegspunkt zeigt den Ablauf als Folge benannter Schritte, Details stehen darunter.
+- **Explizit statt magisch.** Keine versteckten Seiteneffekte, kein globaler veränderlicher Zustand, keine Reflection oder Metaprogrammierung, wenn es direkt geht. Wer schreibt, löscht oder sendet, sagt das im Namen (`saveInvoice`, nicht `processInvoice`).
+- **Ein Gedanke pro Anweisung.** Keine verschachtelten Ternaries, keine dichten Einzeiler. Zusammengesetzte Bedingungen bekommen einen Namen (`const isOverdue = …`).
+- **Keine unerklärten Werte.** Zahlen und Grenzwerte als benannte Konstante mit Einheit (`SESSION_TIMEOUT_MINUTES`).
+- **Fachregeln sind auffindbar.** Die Regel steht an einer Stelle, mit Kommentar zur Herkunft (Anforderung, ADR, Gesetz) und einem Test, der sie in Klartext benennt.
+- **Schwieriges erklären.** Reguläre Ausdrücke, Algorithmen und Nebenläufigkeit bekommen einen kurzen Kommentar mit Beispiel für Ein- und Ausgabe.
+- **Messbar begrenzen.** Cognitive Complexity höchstens 15 pro Funktion, höchstens 3 Verschachtelungsebenen; der Linter bricht sonst ab:
+  - JS/TS: `sonarjs/cognitive-complexity`, `max-depth`, `no-nested-ternary` (ESLint) oder `noExcessiveCognitiveComplexity` (Biome)
+  - Rust: `clippy::excessive_nesting` (Schwelle in `clippy.toml` setzen, sonst inaktiv), `clippy::too_many_lines`
+  - PHP: PHPStan mit `tomasvotruba/cognitive-complexity`
 
 ## Architektur
 
@@ -20,10 +35,9 @@ Ziel: Code, den man in einem Jahr ohne Kontext noch versteht und gefahrlos ände
 
 - **Sprache im Code ist Englisch:** Bezeichner, Kommentare, Doc-Kommentare, Log-Meldungen, Commit-Messages und Branch-Namen. Texte für Nutzer (UI, Fehlermeldungen in der Oberfläche) in der Sprache der Anwendung, ausgelagert statt hart im Code.
 - **Namen erklären Absicht.** Funktionen als Verb (`calculateTotal`), Booleans als Frage (`isActive`, `hasAccess`). Keine unklaren Abkürzungen.
-- **Kleine Einheiten.** Eine Funktion macht eine Sache; über ~40 Zeilen oder mehr als 3 Verschachtelungsebenen ist ein Signal zum Aufteilen. Früh zurückkehren statt tief verschachteln.
+- **Kleine Einheiten.** Eine Funktion macht eine Sache; über ~40 Zeilen ist ein Signal zum Aufteilen — aber nur, wenn die Teile für sich verständlich sind. Früh zurückkehren statt tief verschachteln.
 - **Typen nutzen.** Strikteste sinnvolle Einstellung des Compilers/Linters (z. B. `strict` in TypeScript, Clippy in Rust, `declare(strict_types=1)` in PHP). Kein `any`/Unterdrücken ohne Kommentar mit Begründung.
-- **Fehler explizit behandeln.** Nie still verschlucken. Fehler dort behandeln, wo man sinnvoll reagieren kann, sonst mit Kontext weiterreichen. Nutzern verständliche Meldungen, Logs mit Details.
-- **Keine Duplikate von Fachlogik.** Gleiche Regel an genau einer Stelle.
+- **Fehler explizit behandeln.** Nie still verschlucken. Fehler dort behandeln, wo man sinnvoll reagieren kann, sonst mit Kontext weiterreichen. Im Zweifel abbrechen statt mit halbem Ergebnis weitermachen. Nutzern verständliche Meldungen, Logs mit Details.
 - **Kein toter Code**, keine auskommentierten Blöcke — dafür gibt es Git.
 - **Formatter und Linter** des Ökosystems verwenden und Warnungen beheben, nicht ignorieren.
 
@@ -45,12 +59,16 @@ Gilt für Server-Anwendungen und APIs, nicht für Desktop- oder CLI-Apps.
 ## Tests
 
 - Fachlogik hat Unit-Tests; kritische Abläufe (Login, Speichern, Bezahlen o. Ä.) mindestens einen End-to-End- oder Integrationstest.
-- Jeder behobene Bug bekommt einen Test, der ihn reproduziert.
+- Auch Fehlerfälle testen: ungültige Eingaben, fehlende Rechte, ausgefallene Dienste. Jeder behobene Bug bekommt einen Test, der ihn reproduziert.
 - Tests sind lesbar: ein Verhalten pro Test, Name beschreibt das erwartete Verhalten.
 
-## Änderungen
+## Änderungen und Prüfung
 
-- Kleine, in sich abgeschlossene Commits im Format Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
-- Versionen nach **Semantic Versioning** (`MAJOR.MINOR.PATCH`): MAJOR bei Breaking Changes, MINOR bei neuen Funktionen, PATCH bei Fehlerbehebungen. Releases als Git-Tag `vX.Y.Z` mit Eintrag im Changelog. Vor `1.0.0` darf sich alles ändern.
+- **Ein Thema pro Pull Request**, Richtwert höchstens 400 geänderte Zeilen (ohne Generiertes und Lockfiles). Größeres vorher aufteilen.
+- **Die PR-Beschreibung führt durch die Prüfung:** Was und warum · womit man beim Lesen anfängt · welche Stellen riskant sind · was getestet wurde und was nicht.
+- **Ein Mensch liest und versteht jede Änderung vor dem Merge.** Claude mergt nicht selbst. Von Claude geschriebener Code wird wie der eines fremden Autors geprüft und ist im Commit als solcher gekennzeichnet (`Co-Authored-By`).
+- **Rückfrage heißt: Code verbessern.** Ist eine Stelle beim Prüfen unklar, wird der Code vereinfacht oder kommentiert — eine Erklärung nur im Chat reicht nicht.
+- Kleine, in sich abgeschlossene Commits im Format Conventional Commits 1.0.0 (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`; Breaking Changes mit `!`, z. B. `feat!:`).
+- Versionen nach **Semantic Versioning 2.0.0** (`MAJOR.MINOR.PATCH`): MAJOR bei Breaking Changes, MINOR bei neuen Funktionen, PATCH bei Fehlerbehebungen. Releases als Git-Tag `vX.Y.Z` mit Eintrag im Changelog. Vor `1.0.0` darf sich alles ändern.
 - Refactoring und Verhaltensänderung nicht im selben Commit.
 - Vor Abschluss: Build, Linter und Tests laufen grün.

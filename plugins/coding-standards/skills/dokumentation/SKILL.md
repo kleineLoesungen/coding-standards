@@ -1,6 +1,6 @@
 ---
 name: dokumentation
-description: Standards für Dokumentation im Code und der Anwendung (README, Produktseite docs/index.html, API-Doku nach OpenAPI, Architektur-Entscheidungen, Changelog). Anwenden, wenn Code geschrieben oder geändert wird, ein Projekt angelegt wird, Features, Abläufe oder API-Endpunkte dazukommen oder sich ändern oder Dokumentation erstellt bzw. aktualisiert wird.
+description: Standards für Dokumentation im Code und der Anwendung (README, Produktseite site/index.html, API-Doku nach OpenAPI, Architektur-Entscheidungen, Changelog). Anwenden, wenn Code geschrieben oder geändert wird, ein Projekt angelegt wird, Features, Abläufe oder API-Endpunkte dazukommen oder sich ändern oder Dokumentation erstellt bzw. aktualisiert wird.
 ---
 
 # Dokumentation
@@ -31,25 +31,26 @@ In dieser Reihenfolge, kurz gehalten:
 
 ## APIs
 
-- Jede HTTP-API ist in einer **OpenAPI-3.1-Spezifikation** beschrieben (`openapi.yaml` im Repo, von Hand gepflegt oder aus dem Code generiert — pro Projekt einheitlich).
+- Jede HTTP-API ist in einer **OpenAPI-Spezifikation** beschrieben: `openapi.yaml` im Repo, von Hand gepflegt oder aus dem Code generiert, pro Projekt einheitlich. Version 3.2, oder 3.1, solange Generator oder Linter des Projekts 3.2 nicht unterstützen.
 - Die Spezifikation ist die verbindliche Quelle: Pfade, Parameter, Request/Response-Schemas, Fehlerantworten, Authentifizierung und je ein Beispiel.
-- Sie wird im selben Commit wie die API-Änderung angepasst und per Linter geprüft (z. B. Redocly CLI oder Spectral), am besten in der CI.
+- Fehlerantworten im Format **Problem Details** (RFC 9457, `application/problem+json`) statt eines eigenen Formats.
+- Die Spezifikation wird im selben Commit wie die API-Änderung angepasst und per Linter geprüft (z. B. Redocly CLI oder Spectral), am besten in der CI.
 - Breaking Changes nur mit neuer API-Version (z. B. `/v2/`) und Eintrag im Changelog.
 
 ## Für Nutzer
 
-- Sichtbare Änderungen kommen in `CHANGELOG.md` (Format: Keep a Changelog).
+- Sichtbare Änderungen kommen in `CHANGELOG.md` nach **Keep a Changelog 2.0.0**: aus Nutzersicht formuliert, kein Abzug der Commits. Breaking Changes beginnen mit `**Breaking:**` und nennen den Weg zum Umstieg.
 - Braucht die Bedienung mehr als die Produktseite zeigt, gibt es zusätzlich eine Anleitung (`docs/benutzung.md` oder in der App selbst).
 
 ## Produktseite (Pflicht in jedem Projekt)
 
-Eine einfache Seite, die Nutzern die App vorstellt — `docs/index.html`, veröffentlicht über GitHub Pages (Branch `main`, Ordner `/docs`).
+Eine einfache Seite, die Nutzern die App vorstellt — `site/index.html`. Der Ordner `site/` enthält nur, was öffentlich sein soll; interne Doku (ADRs usw.) bleibt in `docs/`.
 
 **Technik**
 - Genau eine HTML-Datei: CSS inline im `<style>`, höchstens wenig Vanilla-JS, kein Framework, kein Build-Schritt.
-- Keine externen Ressourcen (CDNs, Web-Fonts, Tracking) — Systemschriften verwenden. Bilder nur als lokale Dateien unter `docs/img/`.
+- Keine externen Ressourcen (CDNs, Web-Fonts, Tracking) — Systemschriften verwenden. Bilder nur als lokale Dateien unter `site/img/`.
 - Responsiv und auf dem Smartphone gut lesbar; sinnvolle `<title>`- und `<meta name="description">`-Angaben.
-- Liegt bereits ein Doku-Generator in `docs/`, kommt die Produktseite in dessen Startseite bzw. nach `site/index.html`.
+- Veröffentlicht wird per GitHub Actions: die Vorlage `templates/pages.yml` aus diesem Skill-Ordner als `.github/workflows/pages.yml` ins Projekt kopieren. Die SHAs der Actions dabei auf den neuesten Release aktualisieren. Einmalig im Repo unter Settings → Pages die Quelle „GitHub Actions“ wählen (dem Nutzer als Hinweis geben).
 
 **Inhalt, in dieser Reihenfolge**
 1. **Kopf:** Name der App und ein Satz, welches Problem sie löst.
